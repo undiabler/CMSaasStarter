@@ -3,13 +3,12 @@
   import { onMount } from "svelte"
 
   let { data } = $props()
-
-  let { supabase } = data
+  const supabase = $derived(data.supabase)
   let message = $state("Signing out....")
 
   // on mount, sign out
   onMount(() => {
-    supabase.auth.signOut().then(({ error }) => {
+    supabase.auth.signOut().then(({ error }: { error: unknown | null }) => {
       if (error) {
         message = "There was an issue signing out."
       } else {

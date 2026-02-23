@@ -1,16 +1,25 @@
 import { vi, describe, it, expect, beforeEach } from "vitest"
 
+const mockSend = vi.hoisted(() =>
+  vi.fn().mockResolvedValue({ id: "mock-email-id" }),
+)
+
 vi.mock("@supabase/supabase-js")
 vi.mock("$env/dynamic/private")
-vi.mock("resend")
+vi.mock("resend", () => ({
+  Resend: function Resend() {
+    return {
+      emails: {
+        send: mockSend,
+      },
+    }
+  },
+}))
 
 import { createClient, type User } from "@supabase/supabase-js"
-import { Resend } from "resend"
 import * as mailer from "./mailer"
 
 describe("mailer", () => {
-  const mockSend = vi.fn().mockResolvedValue({ id: "mock-email-id" })
-
   const mockSupabaseClient = {
     auth: {
       admin: {
@@ -30,14 +39,7 @@ describe("mailer", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ;(createClient as any).mockReturnValue(mockSupabaseClient)
 
-    vi.mocked(Resend).mockImplementation(
-      () =>
-        ({
-          emails: {
-            send: mockSend,
-          },
-        }) as unknown as Resend,
-    )
+    mockSend.mockClear()
   })
 
   describe("sendUserEmail", () => {

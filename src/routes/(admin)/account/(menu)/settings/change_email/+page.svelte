@@ -7,8 +7,7 @@
   adminSection.set("settings")
 
   let { data } = $props()
-
-  let { user } = data
+  const user = $derived(data.user)
 </script>
 
 <svelte:head>

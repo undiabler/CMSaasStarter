@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from "$app/stores"
   import { getContext } from "svelte"
+  import type { User } from "@supabase/supabase-js"
   import type { Writable } from "svelte/store"
   import SettingsModule from "../settings_module.svelte"
 
@@ -8,18 +9,23 @@
   adminSection.set("settings")
 
   let { data } = $props()
-  let { user, supabase } = data
+  const user = $derived(data.user)
+  const supabase = $derived(data.supabase)
 
   // True if definitely has a password, but can be false if they
   // logged in with oAuth or email link
 
-  // @ts-expect-error: we ignore because Supabase does not maintain an AMR typedef
-  let hasPassword = user?.amr?.find((x) => x.method === "password")
-    ? true
-    : false
+  type AmrEntry = { method?: string }
+  type UserWithAmr = User & { amr?: AmrEntry[] }
+  const amr = $derived((user as UserWithAmr | null)?.amr)
 
-  // @ts-expect-error: we ignore because Supabase does not maintain an AMR typedef
-  let usingOAuth = user?.amr?.find((x) => x.method === "oauth") ? true : false
+  const hasPassword = $derived(
+    amr?.some((entry: AmrEntry) => entry.method === "password") ? true : false,
+  )
+
+  const usingOAuth = $derived(
+    amr?.some((entry: AmrEntry) => entry.method === "oauth") ? true : false,
+  )
 
   let sendBtnDisabled = $state(false)
   let sendBtnText = $state("Send Set Password Email")
@@ -34,8 +40,8 @@
         .resetPasswordForEmail(email, {
           redirectTo: `${$page.url.origin}/auth/callback?next=%2Faccount%2Fsettings%2Freset_password`,
         })
-        .then((d) => {
-          sentEmail = d.error ? false : true
+        .then((result: { error: unknown | null }) => {
+          sentEmail = result.error ? false : true
           sendBtnDisabled = false
           sendBtnText = "Send Forgot Password Email"
         })
