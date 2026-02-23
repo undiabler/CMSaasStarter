@@ -82,6 +82,24 @@ Two major route domains:
 - Billing customer creation uses **insert (not upsert)** for `stripe_customers` to avoid accidental overwrites.
 - There is a known **temporary CSS hack** for Supabase Auth UI button styling in `src/app.css`.
 
+## AUTONOMOUS END-TO-END (E2E) TESTING
+
+Prefer the playwright-cli skill (instead of pure playwright) for E2E testing before completing any UI/UX-related tasks.
+
+### Scope
+- **No production infrastructure.** Do not hit real databases, backends, or third-party services. The primary goal is to verify that edited pages remain accessible and that changes do not break existing visuals.
+
+### Planning before execution
+- Before launching a browser session, generate the **full list of testing objectives** (using commands from the skill).
+- Define all checks up front; do not start the browser until the plan is complete.
+
+### Concurrency
+- Be extremely careful with parallel execution. **Never launch parallel testing sessions alongside concurrent coding agents** — this undermines test consistency. Run E2E tests only after all editing tasks are finished.
+
+### Workflow design
+- Structure tests as **reusable workflows**. Cache and reuse them across runs.
+- Each workflow should represent a **meaningful, simple real-world scenario** (e.g., user navigates to a page, clicks a button/link, sees the next page, performs an action, etc.).
+
 ## COMMANDS
 ```bash
 # dev
